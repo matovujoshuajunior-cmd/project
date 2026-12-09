@@ -27,7 +27,7 @@ export function CategoryPage() {
 
   const zoneLabel = zone ? zoneBySlug(zone)?.label : null;
   const title = zoneLabel ? `${cat.label} in ${zoneLabel}` : cat.label;
-  const description = `Find and hire verified ${cat.label.toLowerCase()} in ${zoneLabel ?? 'Kampala'}. WhatsApp directly, no middlemen.`;
+  const description = `Find and hire verified ${cat.label.toLowerCase()} in ${zoneLabel ?? 'Kampala'}. WhatsApp directly or visit their website.`;
 
   return (
     <>
