@@ -22,6 +22,13 @@ export type Business = {
   years_experience: number | null;
   rating_avg: number;
   rating_count: number;
+  website: string | null;
+  logo_url: string | null;
+  social_youtube: string | null;
+  social_facebook: string | null;
+  social_instagram: string | null;
+  social_tiktok: string | null;
+  featured: boolean;
 };
 
 type Params = { category?: string; zone?: string };
