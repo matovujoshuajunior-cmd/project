@@ -29,6 +29,8 @@ export type Business = {
   social_instagram: string | null;
   social_tiktok: string | null;
   featured: boolean;
+  partner_agency_id: string | null;
+  website_status: string;
 };
 
 type Params = { category?: string; zone?: string };
@@ -45,9 +47,11 @@ export function useBusinesses({ category, zone }: Params) {
       let q = supabase.from('businesses').select('*').eq('approved', true);
       if (category) q = q.eq('category_slug', category);
       if (zone)     q = q.eq('zone_slug', zone);
-      const { data, error } = await q.order('created_at', { ascending: false });
+      const { data, error } = await q
+        .order('featured', { ascending: false })
+        .order('created_at', { ascending: false });
       if (!alive) return;
-      if (error) setError(error.message); else setData(data as Business[]);
+      if (error) setError(error.message); else setData((data as Business[]) ?? []);
       setLoading(false);
     })();
     return () => { alive = false; };
