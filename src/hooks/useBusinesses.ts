@@ -1,6 +1,5 @@
 import { useEffect, useState } from 'react';
 import { supabase } from '../lib/supabase';
-
 export type Business = {
   id: string;
   slug: string;
@@ -11,7 +10,19 @@ export type Business = {
   description: string | null;
   approved: boolean;
   verified: boolean;
+  owner_id: string | null;
+  tagline: string | null;
+  phone_secondary: string | null;
+  email: string | null;
+  address: string | null;
+  hours: Record<string, string> | null;
+  service_areas: string[] | null;
+  gallery_urls: string[] | null;
+  years_experience: number | null;
+  rating_avg: number;
+  rating_count: number;
 };
+
 
 type Params = { category?: string; zone?: string };
 
