@@ -116,7 +116,6 @@ export function QuizPage() {
   });
   const label: React.CSSProperties = { display: 'block', fontWeight: 600, marginBottom: 6 };
 
-  // Out-of-zone ending
   if (a.inZone === false) {
     return (
       <>
@@ -139,7 +138,6 @@ export function QuizPage() {
     );
   }
 
-  // Partner match ending
   if (step === 7 && partner) {
     return (
       <>
@@ -260,23 +258,23 @@ export function QuizPage() {
             </>
           )}
 
-      {step === 5 && (
-  <>
-    <h1>{a.hasWebsite ? 'Nice. That already puts you ahead.' : "That's okay. That's most of us."}</h1>
-    <div style={{ marginTop: 'var(--s-5)' }}>
-      {a.hasWebsite ? (
-        <TypingMessage
-          text={`We'll link your site from your BSRC card so every renter sees it. If it ever needs a tune-up, we work with a partner who does that too.`}
-        />
-      ) : (
-        <TypingMessage
-          text={`Here's what a website unlocks, in one paragraph.\n\nWhen a renter taps your card, they get a real page — your name, your photos, your prices, your service area, and one WhatsApp button. They trust you before they message. That's it.\n\nWe work with a partner who builds these for service businesses. It's not a big website project. It's a page that does one job: turn a tap into a message.`}
-          onDone={() => setTypingDone(true)}
-        />
-      )}
-    </div>
-  </>
-)}
+          {step === 5 && (
+            <>
+              <h1>{a.hasWebsite ? 'Nice. That already puts you ahead.' : "That's okay. That's most of us."}</h1>
+              <div style={{ marginTop: 'var(--s-5)' }}>
+                {a.hasWebsite ? (
+                  <TypingMessage
+                    text={`We'll link your site from your BSRC card so every renter sees it. If it ever needs a tune-up, we work with a partner who does that too.`}
+                  />
+                ) : (
+                  <TypingMessage
+                    text={`Here's what a website unlocks, in one paragraph.\n\nWhen a renter taps your card, they get a real page — your name, your photos, your prices, your service area, and one WhatsApp button. They trust you before they message. That's it.\n\nWe work with a partner who builds these for service businesses. It's not a big website project. It's a page that does one job: turn a tap into a message.`}
+                    onDone={() => setTypingDone(true)}
+                  />
+                )}
+              </div>
+            </>
+          )}
 
           {step === 6 && (
             <>
