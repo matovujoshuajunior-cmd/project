@@ -6,5 +6,5 @@ export default defineConfig({
   // IMPORTANT: this must match your GitHub repo name exactly.
   // If your site is at https://<user>.github.io/bsrc-directory/
   // then base must be '/bsrc-directory/'.
-  base: '/bsrcmarketingagency.qzz.io/',
+  base: '/'bsrcmarketingagency.qzz.io'/',
 });
