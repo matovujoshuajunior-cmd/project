@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { supabase } from '../lib/supabase';
 import { useAuth } from '../lib/auth';
-import { CATEGORIES, ZONES, paths } from '../lib/constants';
+import { CATEGORIES, ZONES, paths, isWebUrl, normalizeUrl } from '../lib/constants';
 import { SEO } from '../components/SEO';
 import { Button } from '../components/Button';
 import type { Business } from '../hooks/useBusinesses';
@@ -12,7 +12,6 @@ const inp: React.CSSProperties = {
   border: '1px solid var(--border)', fontSize: 'var(--fs-2)', fontFamily: 'inherit',
 };
 const label: React.CSSProperties = { display: 'block', fontWeight: 600, marginBottom: 6 };
-
 const DAYS = ['mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'sun'];
 
 export function EditBusinessPage() {
@@ -42,6 +41,9 @@ export function EditBusinessPage() {
 
   async function save() {
     if (!biz) return;
+    if (biz.website && !isWebUrl(biz.website)) {
+      setErr('Website URL looks invalid.'); return;
+    }
     setSaving(true); setErr(null); setMsg(null);
     const { error } = await supabase.from('businesses').update({
       name: biz.name,
@@ -56,6 +58,12 @@ export function EditBusinessPage() {
       hours: biz.hours,
       gallery_urls: biz.gallery_urls,
       years_experience: biz.years_experience,
+      website: biz.website ? normalizeUrl(biz.website) : null,
+      logo_url: biz.logo_url || null,
+      social_youtube: biz.social_youtube || null,
+      social_facebook: biz.social_facebook || null,
+      social_instagram: biz.social_instagram || null,
+      social_tiktok: biz.social_tiktok || null,
     }).eq('id', biz.id).eq('owner_id', user!.id);
     setSaving(false);
     if (error) setErr(error.message);
@@ -77,12 +85,10 @@ export function EditBusinessPage() {
               <label style={label}>Business name</label>
               <input style={inp} value={biz.name} onChange={e => update('name', e.target.value)} />
             </div>
-
             <div>
-              <label style={label}>Tagline (one short line)</label>
+              <label style={label}>Tagline</label>
               <input style={inp} value={biz.tagline ?? ''} onChange={e => update('tagline', e.target.value)} placeholder="Fast, careful house moves across Kampala" />
             </div>
-
             <div>
               <label style={label}>Description</label>
               <textarea style={{ ...inp, minHeight: 100 }} value={biz.description ?? ''} onChange={e => update('description', e.target.value)} maxLength={800} />
@@ -114,6 +120,22 @@ export function EditBusinessPage() {
               </div>
             </div>
 
+            <div>
+              <label style={label}>Website URL *</label>
+              <input style={inp} value={biz.website ?? ''} onChange={e => update('website', e.target.value)} placeholder="https://yourbusiness.com" />
+              {biz.website && !isWebUrl(biz.website) && (
+                <p style={{ color: 'var(--danger)', fontSize: 'var(--fs-1)', marginTop: 4 }}>Not a valid URL</p>
+              )}
+            </div>
+
+            <div>
+              <label style={label}>Logo URL (optional)</label>
+              <input style={inp} value={biz.logo_url ?? ''} onChange={e => update('logo_url', e.target.value)} placeholder="https://...image.png" />
+              <p style={{ color: 'var(--fg-muted)', fontSize: 'var(--fs-1)', marginTop: 4 }}>
+                Paste the direct URL of your logo. If blank, we show your initial.
+              </p>
+            </div>
+
             <div style={{ display: 'grid', gap: 'var(--s-4)', gridTemplateColumns: '1fr 1fr' }}>
               <div>
                 <label style={label}>Email (optional)</label>
@@ -128,6 +150,16 @@ export function EditBusinessPage() {
             <div>
               <label style={label}>Address / landmark</label>
               <input style={inp} value={biz.address ?? ''} onChange={e => update('address', e.target.value)} placeholder="e.g. Kisaasi, near Kyanja roundabout" />
+            </div>
+
+            <div>
+              <label style={label}>Social links (optional)</label>
+              <div style={{ display: 'grid', gap: 8 }}>
+                <input style={inp} value={biz.social_youtube ?? ''}   onChange={e => update('social_youtube', e.target.value)}   placeholder="YouTube channel URL" />
+                <input style={inp} value={biz.social_facebook ?? ''}  onChange={e => update('social_facebook', e.target.value)}  placeholder="Facebook page URL" />
+                <input style={inp} value={biz.social_instagram ?? ''} onChange={e => update('social_instagram', e.target.value)} placeholder="Instagram URL" />
+                <input style={inp} value={biz.social_tiktok ?? ''}    onChange={e => update('social_tiktok', e.target.value)}    placeholder="TikTok URL" />
+              </div>
             </div>
 
             <div>
