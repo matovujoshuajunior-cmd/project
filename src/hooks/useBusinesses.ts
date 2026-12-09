@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { supabase } from '../lib/supabase';
+
 export type Business = {
   id: string;
   slug: string;
@@ -23,13 +24,12 @@ export type Business = {
   rating_count: number;
 };
 
-
 type Params = { category?: string; zone?: string };
 
 export function useBusinesses({ category, zone }: Params) {
-  const [data, setData]     = useState<Business[]>([]);
+  const [data, setData]       = useState<Business[]>([]);
   const [loading, setLoading] = useState(true);
-  const [error, setError]   = useState<string | null>(null);
+  const [error, setError]     = useState<string | null>(null);
 
   useEffect(() => {
     let alive = true;
