@@ -5,7 +5,7 @@ import { Badge } from './Badge';
 import { Logo } from './Logo';
 import { supabase } from '../lib/supabase';
 
-async function logLead(businessId: string, channel: 'whatsapp' | 'website') {
+async function logLead(businessId: string, channel: 'whatsapp' | 'website' | 'view') {
   await supabase.from('lead_clicks').insert({
     business_id: businessId,
     referrer: `${document.referrer || 'direct'}::${channel}`,
@@ -30,6 +30,14 @@ export function BusinessCard({ biz }: { biz: Business }) {
     logLead(biz.id, 'website');
     window.open(normalizeUrl(biz.website!), '_blank', 'noopener');
   }
+
+  const btn = (bg: string, color: string, border: string): React.CSSProperties => ({
+    flex: 1, minWidth: 0, background: bg, color, border: `1px solid ${border}`,
+    borderRadius: 'var(--r-md)', padding: '9px 6px', fontWeight: 600,
+    cursor: 'pointer', fontSize: '0.85rem', textDecoration: 'none',
+    display: 'inline-flex', alignItems: 'center', justifyContent: 'center',
+    gap: 4, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis',
+  });
 
   return (
     <article style={{
@@ -64,34 +72,14 @@ export function BusinessCard({ biz }: { biz: Business }) {
         </p>
       )}
 
-      <div style={{ display: 'flex', gap: 8, marginTop: 'auto' }}>
-        <button
-          onClick={onWhatsApp}
-          style={{
-            flex: 1, background: '#25D366', color: '#fff', border: 'none',
-            borderRadius: 'var(--r-md)', padding: '10px 12px', fontWeight: 600,
-            cursor: 'pointer', fontSize: 'var(--fs-2)',
-          }}
-        >💬 WhatsApp</button>
+      <div style={{ display: 'flex', gap: 6, marginTop: 'auto' }}>
+        <button onClick={onWhatsApp} style={btn('#25D366', '#fff', '#25D366')} title="Chat on WhatsApp">💬 WA</button>
         {isWebUrl(biz.website) ? (
-          <button
-            onClick={onWebsite}
-            style={{
-              flex: 1, background: 'var(--brand)', color: '#fff', border: 'none',
-              borderRadius: 'var(--r-md)', padding: '10px 12px', fontWeight: 600,
-              cursor: 'pointer', fontSize: 'var(--fs-2)',
-            }}
-          >🌐 Website</button>
+          <button onClick={onWebsite} style={btn('var(--brand)', '#fff', 'var(--brand)')} title="Visit website">🌐 Web</button>
         ) : (
-          <Link
-            to={paths.business(biz.slug)}
-            style={{
-              flex: 1, textAlign: 'center', border: '1px solid var(--border)',
-              borderRadius: 'var(--r-md)', padding: '10px 12px',
-              fontWeight: 600, color: 'var(--fg)', textDecoration: 'none',
-            }}
-          >View</Link>
+          <button disabled style={{ ...btn('var(--bg-alt)', 'var(--fg-muted)', 'var(--border)'), cursor: 'not-allowed' }} title="No website">🌐 —</button>
         )}
+        <Link to={paths.business(biz.slug)} style={btn('#fff', 'var(--fg)', 'var(--border)')} title="View profile">View</Link>
       </div>
     </article>
   );
