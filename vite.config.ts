@@ -3,6 +3,8 @@ import react from '@vitejs/plugin-react';
 
 export default defineConfig({
   plugins: [react()],
-  // Replace 'your-repo-name' with your actual GitHub repository name
-  base: '/bsrcmarketingagency.qzz.io/', 
+  // IMPORTANT: this must match your GitHub repo name exactly.
+  // If your site is at https://<user>.github.io/bsrc-directory/
+  // then base must be '/bsrc-directory/'.
+  base: '/bsrcmarketingagency.qzz.io/',
 });
