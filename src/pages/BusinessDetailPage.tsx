@@ -1,4 +1,4 @@
-import { useParams } from 'react-router-dom';
+import { useParams, Link } from 'react-router-dom';
 import { useBusiness } from '../hooks/useBusiness';
 import { SEO } from '../components/SEO';
 import { Badge } from '../components/Badge';
@@ -6,6 +6,11 @@ import { EmptyState } from '../components/EmptyState';
 import { Button } from '../components/Button';
 import { supabase } from '../lib/supabase';
 import { categoryBySlug, zoneBySlug, paths, SITE } from '../lib/constants';
+
+const DAY_LABEL: Record<string, string> = {
+  mon: 'Monday', tue: 'Tuesday', wed: 'Wednesday', thu: 'Thursday',
+  fri: 'Friday', sat: 'Saturday', sun: 'Sunday',
+};
 
 export function BusinessDetailPage() {
   const { businessSlug } = useParams();
@@ -20,6 +25,8 @@ export function BusinessDetailPage() {
 
   const cat = categoryBySlug(biz.category_slug);
   const zone = zoneBySlug(biz.zone_slug);
+  const gallery = biz.gallery_urls ?? [];
+  const hours = biz.hours ?? {};
 
   async function trackAndOpen() {
     await supabase.from('lead_clicks').insert({ business_id: biz!.id, referrer: document.referrer || null });
@@ -38,46 +45,66 @@ export function BusinessDetailPage() {
   return (
     <>
       <SEO
-        title={`${biz.name} — ${cat?.label ?? biz.category_slug}`}
-        description={biz.description?.slice(0, 160) ?? `Hire ${biz.name} in ${zone?.label ?? 'Kampala'}.`}
+        title={`${biz.name} — ${cat?.label ?? biz.category_slug} in ${zone?.label ?? 'Kampala'}`}
+        description={biz.tagline ?? biz.description?.slice(0, 160) ?? `Hire ${biz.name} in ${zone?.label ?? 'Kampala'}.`}
         path={paths.business(biz.slug)}
         jsonLd={{
           '@context': 'https://schema.org',
           '@type': 'LocalBusiness',
           name: biz.name,
-          description: biz.description ?? undefined,
+          description: biz.tagline ?? biz.description ?? undefined,
           url: `${SITE.url}${paths.business(biz.slug)}`,
           areaServed: zone?.label ?? 'Kampala',
           telephone: biz.whatsapp,
+          email: biz.email ?? undefined,
+          address: biz.address ?? undefined,
           priceRange: 'UGX',
+          ...(biz.rating_count > 0 && {
+            aggregateRating: {
+              '@type': 'AggregateRating',
+              ratingValue: biz.rating_avg,
+              reviewCount: biz.rating_count,
+            },
+          }),
         }}
       />
 
       <section className="section">
-        <div className="container" style={{ maxWidth: 820 }}>
-          <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', marginBottom: 'var(--s-3)' }}>
+        <div className="container" style={{ maxWidth: 900 }}>
+          <Link to={paths.category(biz.category_slug)} style={{ fontSize: 'var(--fs-1)' }}>← All {cat?.label}</Link>
+
+          <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', margin: 'var(--s-4) 0 var(--s-3)' }}>
             <Badge tone="brand">{cat?.emoji} {cat?.label}</Badge>
             <Badge tone="neutral">📍 {zone?.label}</Badge>
             {biz.verified && <Badge tone="success">✓ Verified</Badge>}
-          </div>
-          <h1>{biz.name}</h1>
-          {biz.description && <p style={{ color: 'var(--fg-muted)', fontSize: 'var(--fs-3)' }}>{biz.description}</p>}
-
-          <div style={{ display: 'flex', gap: 'var(--s-3)', marginTop: 'var(--s-5)', flexWrap: 'wrap' }}>
-            <Button onClick={trackAndOpen} size="lg" style={{ background: '#25D366', borderColor: '#25D366' }}>
-              💬 Message on WhatsApp
-            </Button>
-            <Button onClick={report} variant="secondary" size="lg">⚠️ Report listing</Button>
+            {biz.rating_count > 0 && <Badge tone="warning">★ {biz.rating_avg} ({biz.rating_count})</Badge>}
           </div>
 
-          <div style={{ marginTop: 'var(--s-7)', padding: 'var(--s-5)', background: 'var(--bg-alt)', borderRadius: 'var(--r-lg)' }}>
-            <h3>Safety reminder</h3>
-            <p style={{ margin: 0, color: 'var(--fg-muted)' }}>
-              Meet in person, agree on price before starting, and never pay full upfront. BSRC Directory is a listing service — we connect you but do not intermediate payments.
-            </p>
+          <h1 style={{ margin: '0 0 var(--s-2)' }}>{biz.name}</h1>
+          {biz.tagline && <p style={{ fontSize: 'var(--fs-3)', color: 'var(--fg-muted)', margin: '0 0 var(--s-4)' }}>{biz.tagline}</p>}
+
+          <div style={{ display: 'flex', gap: 'var(--s-3)', flexWrap: 'wrap' }}>
+            <Button onClick={trackAndOpen} size="lg" style={{ background: '#25D366', borderColor: '#25D366' }}>💬 Message on WhatsApp</Button>
+            {biz.email && <Button href={`mailto:${biz.email}`} variant="secondary" size="lg">✉️ Email</Button>}
           </div>
-        </div>
-      </section>
-    </>
-  );
-}
+
+          {gallery.length > 0 && (
+            <div style={{
+              display: 'grid', gap: 8, marginTop: 'var(--s-5)',
+              gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))',
+            }}>
+              {gallery.slice(0, 6).map((url, i) => (
+                <img key={i} src={url} alt={`${biz.name} photo ${i + 1}`}
+                  style={{ width: '100%', height: 160, objectFit: 'cover', borderRadius: 'var(--r-md)' }} loading="lazy" />
+              ))}
+            </div>
+          )}
+
+          {biz.description && (
+            <div style={{ marginTop: 'var(--s-6)' }}>
+              <h2>About</h2>
+              <p style={{ whiteSpace: 'pre-line', color: 'var(--fg)' }}>{biz.description}</p>
+            </div>
+          )}
+
+          <div style={{ display: 'grid', gap: 'var(--s-5)', gridTemplateColumns: 'repeat(auto-fit, minmax(260px, 1
