@@ -2,16 +2,19 @@ import { useSearchParams, useNavigate, useParams } from 'react-router-dom';
 import { CATEGORIES, ZONES } from '../lib/constants';
 
 export function SearchFilterBar({ showCategory = true }: { showCategory?: boolean }) {
-  const [params, setParams] = useSearchParams();
+  const [params] = useSearchParams();
   const nav = useNavigate();
   const { categorySlug } = useParams();
 
-  function update(key: string, value: string) {
-    const next = new URLSearchParams(params);
+  const currentZone = params.get('zone') ?? '';
+  const currentQ    = params.get('q') ?? '';
+
+  function go(key: string, value: string) {
+    const next = new URLSearchParams(params.toString());
     if (value) next.set(key, value); else next.delete(key);
     const base = categorySlug ? `/services/${categorySlug}` : '/services/movers';
     const qs = next.toString();
-    nav(`${base}${qs ? `?${qs}` : ''}`, { replace: true });
+    nav(`${base}${qs ? `?${qs}` : ''}`, { replace: false });
   }
 
   const sel: React.CSSProperties = {
@@ -28,24 +31,29 @@ export function SearchFilterBar({ showCategory = true }: { showCategory?: boolea
       boxShadow: 'var(--shadow-sm)', marginBottom: 'var(--s-5)',
     }}>
       {showCategory && (
-        <select value={params.get('category') ?? ''} onChange={e => update('category', e.target.value)} style={sel}>
+        <select
+          value={categorySlug ?? ''}
+          onChange={e => nav(`/services/${e.target.value || 'movers'}${currentZone ? `?zone=${currentZone}` : ''}`)}
+          style={sel}
+        >
           <option value="">All categories</option>
           {CATEGORIES.map(c => <option key={c.slug} value={c.slug}>{c.label}</option>)}
         </select>
       )}
-      <select value={params.get('zone') ?? ''} onChange={e => update('zone', e.target.value)} style={sel}>
+      <select value={currentZone} onChange={e => go('zone', e.target.value)} style={sel}>
         <option value="">All zones</option>
         {ZONES.map(z => <option key={z.slug} value={z.slug}>{z.label}</option>)}
       </select>
       <input
         placeholder="Search by name…"
-        value={params.get('q') ?? ''}
-        onChange={e => update('q', e.target.value)}
+        value={currentQ}
+        onChange={e => go('q', e.target.value)}
         style={{ ...sel, flex: 1, minWidth: 200 }}
       />
-      {(params.get('zone') || params.get('q')) && (
+      {(currentZone || currentQ) && (
         <button
-          onClick={() => nav(`/services/${categorySlug ?? 'movers'}`, { replace: true })}
+          type="button"
+          onClick={() => nav(`/services/${categorySlug ?? 'movers'}`)}
           style={{ ...sel, cursor: 'pointer', background: 'var(--bg-alt)' }}
         >Clear</button>
       )}
