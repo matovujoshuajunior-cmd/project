@@ -13,6 +13,9 @@ import { LoginPage } from './pages/LoginPage';
 import { SignupPage } from './pages/SignupPage';
 import { DashboardPage } from './pages/DashboardPage';
 import { EditBusinessPage } from './pages/EditBusinessPage';
+import { AdminPage } from './pages/AdminPage';
+import { ForgotPasswordPage } from './pages/ForgotPasswordPage';
+import { ResetPasswordPage } from './pages/ResetPasswordPage';
 
 export default function App() {
   return (
@@ -30,8 +33,11 @@ export default function App() {
               <Route path="/support"                   element={<SupportPage />} />
               <Route path="/login"                     element={<LoginPage />} />
               <Route path="/signup"                    element={<SignupPage />} />
+              <Route path="/forgot-password"           element={<ForgotPasswordPage />} />
+              <Route path="/reset-password"            element={<ResetPasswordPage />} />
               <Route path="/dashboard"                 element={<DashboardPage />} />
               <Route path="/dashboard/:businessSlug"   element={<EditBusinessPage />} />
+              <Route path="/admin"                     element={<AdminPage />} />
               <Route path="*"                          element={<NotFoundPage />} />
             </Routes>
           </main>
