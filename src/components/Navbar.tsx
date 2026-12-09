@@ -10,7 +10,7 @@ const linkStyle = ({ isActive }: { isActive: boolean }) => ({
 });
 
 export function Navbar() {
-  const { user, signOut, isAdmin } = useAuth();
+  const { user, signOut, isAdmin, loading } = useAuth();
   const nav = useNavigate();
 
   return (
@@ -30,7 +30,7 @@ export function Navbar() {
           {user ? (
             <>
               <NavLink to={paths.dashboard()} style={linkStyle}>Dashboard</NavLink>
-              {isAdmin && <NavLink to={paths.admin()} style={linkStyle}>Admin</NavLink>}
+              {isAdmin && !loading && <NavLink to={paths.admin()} style={linkStyle}>Admin</NavLink>}
               <button onClick={async () => { await signOut(); nav(paths.home()); }}
                 style={{ padding: '8px 12px', borderRadius: 'var(--r-md)', border: '1px solid var(--border)', background: '#fff', cursor: 'pointer', fontFamily: 'inherit' }}>
                 Log out
