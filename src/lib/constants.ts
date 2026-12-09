@@ -1,13 +1,17 @@
-// Lock these. URLs, filters, and DB rows all depend on these exact slugs.
 export const CATEGORIES = [
-  { slug: 'movers',            label: 'Movers & Transport',   emoji: '🚚' },
-  { slug: 'plumbers',          label: 'Plumbers',             emoji: '🔧' },
-  { slug: 'electricians',      label: 'Electricians',         emoji: '💡' },
-  { slug: 'gas-delivery',      label: 'Gas Delivery',         emoji: '🔥' },
-  { slug: 'cleaners',          label: 'Cleaners',             emoji: '🧹' },
-  { slug: 'painters',          label: 'Painters',             emoji: '🎨' },
-  { slug: 'carpenters',        label: 'Carpenters',           emoji: '🪚' },
-  { slug: 'security',          label: 'Security Services',    emoji: '🛡️' },
+  { slug: 'movers',           label: 'Movers & Transport',   emoji: '🚚' },
+  { slug: 'plumbers',         label: 'Plumbers',             emoji: '🔧' },
+  { slug: 'electricians',     label: 'Electricians',         emoji: '💡' },
+  { slug: 'gas-delivery',     label: 'Gas Delivery',         emoji: '🔥' },
+  { slug: 'cleaners',         label: 'Cleaners',             emoji: '🧹' },
+  { slug: 'painters',         label: 'Painters',             emoji: '🎨' },
+  { slug: 'carpenters',       label: 'Carpenters',           emoji: '🪚' },
+  { slug: 'security',         label: 'Security Services',    emoji: '🛡️' },
+  { slug: 'construction',     label: 'Construction & Renovation', emoji: '🏗️' },
+  { slug: 'welding',          label: 'Welding & Metalwork',  emoji: '⚙️' },
+  { slug: 'pest-control',     label: 'Pest Control',         emoji: '🐜' },
+  { slug: 'landscaping',      label: 'Landscaping & Gardening', emoji: '🌿' },
+  { slug: 'appliance-repair', label: 'Appliance Repair',     emoji: '🔌' },
 ] as const;
 
 export const ZONES = [
@@ -27,7 +31,6 @@ export type ZoneSlug     = typeof ZONES[number]['slug'];
 export const categoryBySlug = (s: string) => CATEGORIES.find(c => c.slug === s);
 export const zoneBySlug     = (s: string) => ZONES.find(z => z.slug === s);
 
-// Route helpers — never hardcode paths in components
 export const paths = {
   home:      () => '/',
   services:  () => '/services',
@@ -35,12 +38,16 @@ export const paths = {
   business:  (slug: string) => `/business/${slug}`,
   listBiz:   () => '/list-business',
   support:   () => '/support',
+  login:     () => '/login',
+  signup:    () => '/signup',
+  dashboard: () => '/dashboard',
+  editBiz:   (slug: string) => `/dashboard/${slug}`,
 };
 
 export const SITE = {
   name: 'BSRC Directory',
   url:  'https://bsrcmarketingagency.qzz.io',
   description:
-    'Verified movers, plumbers, electricians, cleaners and more across Kampala. Hire safely after your house move.',
+    'Verified movers, plumbers, electricians, cleaners, construction and more across Kampala. Hire safely after your house move.',
   whatsappPrefix: 'Hi %NAME%, I found you on BSRC Directory and would like to hire your services.',
 };
