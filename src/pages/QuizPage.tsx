@@ -7,13 +7,16 @@ import { ChatBubble } from '../components/ChatBubble';
 import { CATEGORIES, ZONES, paths, SITE } from '../lib/constants';
 import { supabase } from '../lib/supabase';
 
+type WebsiteAnswer = 'yes' | 'no' | null;
+type PartnerAnswer = 'yes' | 'no' | null;
+
 type Answer = {
   inZone: boolean | null;
   zone: string;
   category: string;
   name: string;
-  hasWebsite: boolean | null;
-  wantsPartner: boolean | null;
+  hasWebsite: WebsiteAnswer;
+  wantsPartner: PartnerAnswer;
   whatsapp: string;
 };
 
@@ -86,8 +89,8 @@ export function QuizPage() {
       name: a.name || null,
       category_slug: a.category,
       zone_slug: a.zone,
-      has_website: a.hasWebsite === true,
-      intent: a.wantsPartner ? 'ready' : 'browsing',
+      has_website: a.hasWebsite === 'yes',
+      intent: a.wantsPartner === 'yes' ? 'ready' : 'browsing',
       budget_band: 'unknown',
       contact_whatsapp: a.whatsapp || null,
       assigned_partner: matched?.id ?? null,
@@ -95,7 +98,7 @@ export function QuizPage() {
     setBusy(false);
     if (error) { setErr(error.message); return; }
 
-    if (matched && a.wantsPartner) {
+    if (matched && a.wantsPartner === 'yes') {
       setPartner({ id: matched.id, name: matched.name, whatsapp: matched.whatsapp ?? null });
       setStep(7);
     } else {
@@ -252,17 +255,17 @@ export function QuizPage() {
             <>
               <h1>So — do you have a website today?</h1>
               <div style={{ display: 'grid', gap: 'var(--s-3)', marginTop: 'var(--s-5)' }}>
-                <button style={choice(a.hasWebsite === true)}  onClick={() => update('hasWebsite', true)}>✅ Yes, I have one</button>
-                <button style={choice(a.hasWebsite === false)} onClick={() => update('hasWebsite', false)}>❌ No, I don't have one yet</button>
+                <button style={choice(a.hasWebsite === 'yes')} onClick={() => update('hasWebsite', 'yes')}>✅ Yes, I have one</button>
+                <button style={choice(a.hasWebsite === 'no')}  onClick={() => update('hasWebsite', 'no')}>❌ No, I don't have one yet</button>
               </div>
             </>
           )}
 
           {step === 5 && (
             <>
-              <h1>{a.hasWebsite ? 'Nice. That already puts you ahead.' : "That's okay. That's most of us."}</h1>
+              <h1>{a.hasWebsite === 'yes' ? 'Nice. That already puts you ahead.' : "That's okay. That's most of us."}</h1>
               <div style={{ marginTop: 'var(--s-5)' }}>
-                {a.hasWebsite ? (
+                {a.hasWebsite === 'yes' ? (
                   <TypingMessage
                     text={`We'll link your site from your BSRC card so every renter sees it. If it ever needs a tune-up, we work with a partner who does that too.`}
                   />
@@ -278,15 +281,15 @@ export function QuizPage() {
 
           {step === 6 && (
             <>
-              <h1>{a.hasWebsite ? 'Want us to connect you with a designer?' : 'Want to get a website built?'}</h1>
+              <h1>{a.hasWebsite === 'yes' ? 'Want us to connect you with a designer?' : 'Want to get a website built?'}</h1>
               <p style={{ color: 'var(--fg-muted)', fontSize: 'var(--fs-3)' }}>
-                {a.hasWebsite
+                {a.hasWebsite === 'yes'
                   ? 'Optional — they can modernise what you have.'
                   : "We'll match you with a partner who builds professional one-page sites for service businesses."}
               </p>
               <div style={{ display: 'grid', gap: 'var(--s-3)', marginTop: 'var(--s-5)' }}>
-                <button style={choice(a.wantsPartner === true)}  onClick={() => update('wantsPartner', true)}>👍 Yes, connect me</button>
-                <button style={choice(a.wantsPartner === false)} onClick={() => update('wantsPartner', false)}>🤔 Not right now</button>
+                <button style={choice(a.wantsPartner === 'yes')} onClick={() => update('wantsPartner', 'yes')}>👍 Yes, connect me</button>
+                <button style={choice(a.wantsPartner === 'no')}  onClick={() => update('wantsPartner', 'no')}>🤔 Not right now</button>
               </div>
               <div style={{ marginTop: 'var(--s-5)' }}>
                 <label style={label}>Your WhatsApp number</label>
