@@ -4,8 +4,10 @@ import { SEO } from '../components/SEO';
 import { Badge } from '../components/Badge';
 import { EmptyState } from '../components/EmptyState';
 import { Button } from '../components/Button';
+import { Logo } from '../components/Logo';
+import { SocialLinks } from '../components/SocialLinks';
 import { supabase } from '../lib/supabase';
-import { categoryBySlug, zoneBySlug, paths, SITE } from '../lib/constants';
+import { categoryBySlug, zoneBySlug, paths, SITE, isWebUrl, normalizeUrl } from '../lib/constants';
 
 const DAY_LABEL: Record<string, string> = {
   mon: 'Monday', tue: 'Tuesday', wed: 'Wednesday', thu: 'Thursday',
@@ -29,10 +31,16 @@ export function BusinessDetailPage() {
   const hours = biz.hours ?? {};
 
   async function trackAndOpen() {
-    await supabase.from('lead_clicks').insert({ business_id: biz!.id, referrer: document.referrer || null });
+    await supabase.from('lead_clicks').insert({ business_id: biz!.id, referrer: `${document.referrer || 'direct'}::whatsapp` });
     const msg = SITE.whatsappPrefix.replace('%NAME%', biz!.name);
     const num = biz!.whatsapp.replace(/\D/g, '');
     window.open(`https://wa.me/${num}?text=${encodeURIComponent(msg)}`, '_blank', 'noopener');
+  }
+
+  async function openWebsite() {
+    if (!isWebUrl(biz!.website)) return;
+    await supabase.from('lead_clicks').insert({ business_id: biz!.id, referrer: `${document.referrer || 'direct'}::website` });
+    window.open(normalizeUrl(biz!.website!), '_blank', 'noopener');
   }
 
   async function report() {
@@ -54,18 +62,13 @@ export function BusinessDetailPage() {
           name: biz.name,
           description: biz.tagline ?? biz.description ?? undefined,
           url: `${SITE.url}${paths.business(biz.slug)}`,
+          sameAs: [biz.website, biz.social_youtube, biz.social_facebook, biz.social_instagram, biz.social_tiktok]
+            .filter((x): x is string => !!x && isWebUrl(x)),
           areaServed: zone?.label ?? 'Kampala',
           telephone: biz.whatsapp,
           email: biz.email ?? undefined,
           address: biz.address ?? undefined,
           priceRange: 'UGX',
-          ...(biz.rating_count > 0 && {
-            aggregateRating: {
-              '@type': 'AggregateRating',
-              ratingValue: biz.rating_avg,
-              reviewCount: biz.rating_count,
-            },
-          }),
         }}
       />
 
@@ -73,20 +76,32 @@ export function BusinessDetailPage() {
         <div className="container" style={{ maxWidth: 900 }}>
           <Link to={paths.category(biz.category_slug)} style={{ fontSize: 'var(--fs-1)' }}>← All {cat?.label}</Link>
 
-          <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', margin: 'var(--s-4) 0 var(--s-3)' }}>
-            <Badge tone="brand">{cat?.emoji} {cat?.label}</Badge>
-            <Badge tone="neutral">📍 {zone?.label}</Badge>
-            {biz.verified && <Badge tone="success">✓ Verified</Badge>}
-            {biz.rating_count > 0 && <Badge tone="warning">★ {biz.rating_avg} ({biz.rating_count})</Badge>}
+          <div style={{ display: 'flex', gap: 'var(--s-4)', alignItems: 'center', margin: 'var(--s-4) 0 var(--s-3)' }}>
+            <Logo name={biz.name} logoUrl={biz.logo_url} size={72} />
+            <div>
+              <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', marginBottom: 6 }}>
+                <Badge tone="brand">{cat?.emoji} {cat?.label}</Badge>
+                <Badge tone="neutral">📍 {zone?.label}</Badge>
+                {biz.verified && <Badge tone="success">✓ Verified</Badge>}
+              </div>
+              <h1 style={{ margin: 0 }}>{biz.name}</h1>
+              {biz.tagline && <p style={{ fontSize: 'var(--fs-3)', color: 'var(--fg-muted)', margin: '4px 0 0' }}>{biz.tagline}</p>}
+            </div>
           </div>
-
-          <h1 style={{ margin: '0 0 var(--s-2)' }}>{biz.name}</h1>
-          {biz.tagline && <p style={{ fontSize: 'var(--fs-3)', color: 'var(--fg-muted)', margin: '0 0 var(--s-4)' }}>{biz.tagline}</p>}
 
           <div style={{ display: 'flex', gap: 'var(--s-3)', flexWrap: 'wrap' }}>
             <Button onClick={trackAndOpen} size="lg" style={{ background: '#25D366', borderColor: '#25D366' }}>💬 Message on WhatsApp</Button>
-            {biz.email && <Button href={`mailto:${biz.email}`} variant="secondary" size="lg">✉️ Email</Button>}
+            {isWebUrl(biz.website) && (
+              <Button onClick={openWebsite} size="lg">🌐 Visit website</Button>
+            )}
           </div>
+
+          <SocialLinks
+            youtube={biz.social_youtube}
+            facebook={biz.social_facebook}
+            instagram={biz.social_instagram}
+            tiktok={biz.social_tiktok}
+          />
 
           {gallery.length > 0 && (
             <div style={{
@@ -115,6 +130,7 @@ export function BusinessDetailPage() {
                 {biz.phone_secondary && <li><strong>Phone:</strong> {biz.phone_secondary}</li>}
                 {biz.email && <li><strong>Email:</strong> {biz.email}</li>}
                 {biz.address && <li><strong>Address:</strong> {biz.address}</li>}
+                {biz.website && <li><strong>Website:</strong> <a href={normalizeUrl(biz.website)} target="_blank" rel="noreferrer">{biz.website}</a></li>}
                 {biz.years_experience ? <li><strong>Experience:</strong> {biz.years_experience} yrs</li> : null}
               </ul>
             </div>
