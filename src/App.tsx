@@ -16,7 +16,6 @@ import { DashboardPage } from './pages/DashboardPage';
 import { EditBusinessPage } from './pages/EditBusinessPage';
 import { AdminPage } from './pages/AdminPage';
 import { AdminPartnersPage } from './pages/AdminPartnersPage';
-import { AdminQuizPage } from './pages/AdminQuizPage';
 import { ForgotPasswordPage } from './pages/ForgotPasswordPage';
 import { ResetPasswordPage } from './pages/ResetPasswordPage';
 
@@ -61,7 +60,6 @@ export default function App() {
               <Route path="/dashboard/:businessSlug"   element={<EditBusinessPage />} />
               <Route path="/admin"                     element={<AdminPage />} />
               <Route path="/admin/partners"            element={<AdminPartnersPage />} />
-              <Route path="/admin/quiz"                element={<AdminQuizPage />} />
               <Route path="*"                          element={<NotFoundPage />} />
             </Routes>
           </main>
