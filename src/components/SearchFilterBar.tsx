@@ -1,18 +1,23 @@
-import { useSearchParams } from 'react-router-dom';
+import { useSearchParams, useNavigate, useParams } from 'react-router-dom';
 import { CATEGORIES, ZONES } from '../lib/constants';
 
 export function SearchFilterBar({ showCategory = true }: { showCategory?: boolean }) {
   const [params, setParams] = useSearchParams();
+  const nav = useNavigate();
+  const { categorySlug } = useParams();
 
   function update(key: string, value: string) {
     const next = new URLSearchParams(params);
     if (value) next.set(key, value); else next.delete(key);
-    setParams(next, { replace: true });
+    const base = categorySlug ? `/services/${categorySlug}` : '/services/movers';
+    const qs = next.toString();
+    nav(`${base}${qs ? `?${qs}` : ''}`, { replace: true });
   }
 
   const sel: React.CSSProperties = {
     padding: '10px 12px', borderRadius: 'var(--r-md)',
-    border: '1px solid var(--border)', fontSize: 'var(--fs-2)', background: '#fff',
+    border: '1px solid var(--border)', fontSize: 'var(--fs-2)',
+    background: '#fff', fontFamily: 'inherit',
   };
 
   return (
@@ -38,6 +43,12 @@ export function SearchFilterBar({ showCategory = true }: { showCategory?: boolea
         onChange={e => update('q', e.target.value)}
         style={{ ...sel, flex: 1, minWidth: 200 }}
       />
+      {(params.get('zone') || params.get('q')) && (
+        <button
+          onClick={() => nav(`/services/${categorySlug ?? 'movers'}`, { replace: true })}
+          style={{ ...sel, cursor: 'pointer', background: 'var(--bg-alt)' }}
+        >Clear</button>
+      )}
     </div>
   );
 }
