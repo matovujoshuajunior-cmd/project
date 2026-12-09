@@ -47,7 +47,10 @@ export function LoginPage() {
             {err && <p style={{ color: 'var(--danger)' }}>{err}</p>}
             <Button type="submit" size="lg" disabled={busy}>{busy ? 'Signing in…' : 'Log in'}</Button>
           </form>
-          <p style={{ marginTop: 'var(--s-4)', textAlign: 'center' }}>
+          <p style={{ marginTop: 'var(--s-3)', textAlign: 'center', fontSize: 'var(--fs-1)' }}>
+            <Link to={paths.forgotPassword()}>Forgot password?</Link>
+          </p>
+          <p style={{ marginTop: 'var(--s-3)', textAlign: 'center' }}>
             No account? <Link to={paths.signup()}>Sign up</Link>
           </p>
         </div>
