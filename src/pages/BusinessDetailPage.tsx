@@ -107,4 +107,44 @@ export function BusinessDetailPage() {
             </div>
           )}
 
-          <div style={{ display: 'grid', gap: 'var(--s-5)', gridTemplateColumns: 'repeat(auto-fit, minmax(260px, 1
+          <div style={{ display: 'grid', gap: 'var(--s-5)', gridTemplateColumns: 'repeat(auto-fit, minmax(260px, 1fr))', marginTop: 'var(--s-6)' }}>
+            <div>
+              <h3>Contact</h3>
+              <ul style={{ listStyle: 'none', padding: 0, margin: 0, display: 'grid', gap: 6 }}>
+                <li><strong>WhatsApp:</strong> {biz.whatsapp}</li>
+                {biz.phone_secondary && <li><strong>Phone:</strong> {biz.phone_secondary}</li>}
+                {biz.email && <li><strong>Email:</strong> {biz.email}</li>}
+                {biz.address && <li><strong>Address:</strong> {biz.address}</li>}
+                {biz.years_experience ? <li><strong>Experience:</strong> {biz.years_experience} yrs</li> : null}
+              </ul>
+            </div>
+
+            {Object.keys(hours).length > 0 && (
+              <div>
+                <h3>Hours</h3>
+                <ul style={{ listStyle: 'none', padding: 0, margin: 0, display: 'grid', gap: 4 }}>
+                  {Object.entries(DAY_LABEL).map(([k, lab]) => (
+                    <li key={k} style={{ display: 'flex', justifyContent: 'space-between', borderBottom: '1px dashed var(--border)', padding: '2px 0' }}>
+                      <span>{lab}</span>
+                      <span style={{ color: 'var(--fg-muted)' }}>{hours[k] || '—'}</span>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            )}
+          </div>
+
+          <div style={{ marginTop: 'var(--s-7)', padding: 'var(--s-5)', background: 'var(--bg-alt)', borderRadius: 'var(--r-lg)' }}>
+            <h3 style={{ marginTop: 0 }}>Safety reminder</h3>
+            <p style={{ margin: 0, color: 'var(--fg-muted)' }}>
+              Meet in person, agree on price before starting, and never pay full upfront. BSRC Directory is a listing service — we connect you but do not intermediate payments.
+            </p>
+            <div style={{ marginTop: 'var(--s-3)' }}>
+              <Button onClick={report} variant="ghost">⚠️ Report this listing</Button>
+            </div>
+          </div>
+        </div>
+      </section>
+    </>
+  );
+}
