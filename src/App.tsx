@@ -26,7 +26,7 @@ export default function App() {
           <main>
             <Routes>
               <Route path="/"                          element={<HomePage />} />
-              <Route path="/services"                  element={<Navigate to="/services/movers" replace />} />
+              <Route path="/services" element={<RedirectServices />} />
               <Route path="/services/:categorySlug"    element={<CategoryPage />} />
               <Route path="/business/:businessSlug"    element={<BusinessDetailPage />} />
               <Route path="/list-business"             element={<ListBusinessPage />} />
@@ -45,5 +45,12 @@ export default function App() {
         </BrowserRouter>
       </AuthProvider>
     </HelmetProvider>
-  );
+  );  
+}
+import { useSearchParams } from 'react-router-dom';
+
+function RedirectServices() {
+  const [params] = useSearchParams();
+  const qs = params.toString();
+  return <Navigate to={`/services/movers${qs ? `?${qs}` : ''}`} replace />;
 }
