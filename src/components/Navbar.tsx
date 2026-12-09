@@ -1,5 +1,6 @@
-import { Link, NavLink } from 'react-router-dom';
+import { Link, NavLink, useNavigate } from 'react-router-dom';
 import { paths, SITE } from '../lib/constants';
+import { useAuth } from '../lib/auth';
 
 const linkStyle = ({ isActive }: { isActive: boolean }) => ({
   padding: '8px 12px', borderRadius: 'var(--r-md)',
@@ -9,6 +10,9 @@ const linkStyle = ({ isActive }: { isActive: boolean }) => ({
 });
 
 export function Navbar() {
+  const { user, signOut } = useAuth();
+  const nav = useNavigate();
+
   return (
     <header style={{
       position: 'sticky', top: 0, zIndex: 20,
@@ -19,11 +23,24 @@ export function Navbar() {
         <Link to={paths.home()} style={{ fontWeight: 800, fontSize: 'var(--fs-3)', color: 'var(--fg)', textDecoration: 'none' }}>
           {SITE.name}
         </Link>
-        <nav style={{ display: 'flex', gap: 4, marginLeft: 'auto', flexWrap: 'wrap' }}>
+        <nav style={{ display: 'flex', gap: 4, marginLeft: 'auto', flexWrap: 'wrap', alignItems: 'center' }}>
           <NavLink to={paths.home()}    style={linkStyle} end>Home</NavLink>
           <NavLink to={paths.services()} style={linkStyle}>Services</NavLink>
           <NavLink to={paths.support()} style={linkStyle}>Support</NavLink>
-          <NavLink to={paths.listBiz()} style={linkStyle}>List your business</NavLink>
+          {user ? (
+            <>
+              <NavLink to={paths.dashboard()} style={linkStyle}>Dashboard</NavLink>
+              <button onClick={async () => { await signOut(); nav(paths.home()); }}
+                style={{ padding: '8px 12px', borderRadius: 'var(--r-md)', border: '1px solid var(--border)', background: '#fff', cursor: 'pointer' }}>
+                Log out
+              </button>
+            </>
+          ) : (
+            <>
+              <NavLink to={paths.login()} style={linkStyle}>Log in</NavLink>
+              <NavLink to={paths.listBiz()} style={linkStyle}>List your business</NavLink>
+            </>
+          )}
         </nav>
       </div>
     </header>
