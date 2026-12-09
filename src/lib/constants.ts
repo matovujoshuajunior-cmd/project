@@ -42,6 +42,9 @@ export const paths = {
   signup:    () => '/signup',
   dashboard: () => '/dashboard',
   editBiz:   (slug: string) => `/dashboard/${slug}`,
+  forgotPassword: () => '/forgot-password',
+  resetPassword:  () => '/reset-password',
+  admin:          () => '/admin',
 };
 
 export const SITE = {
