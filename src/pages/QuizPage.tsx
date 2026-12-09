@@ -24,9 +24,17 @@ const EMPTY: Answer = {
 
 type Partner = { id: string; name: string; whatsapp: string | null };
 
+type AgencyRow = {
+  id: string;
+  name: string;
+  whatsapp: string | null;
+  categories: string[];
+  zones: string[];
+};
+
 export function QuizPage() {
   const nav = useNavigate();
-  const [step, setStep] = useState<1|2|3|4|5|6|7|8>(1);
+  const [step, setStep] = useState<number>(1);
   const [a, setA]       = useState<Answer>(EMPTY);
   const [busy, setBusy] = useState(false);
   const [err, setErr]   = useState<string | null>(null);
@@ -40,33 +48,33 @@ export function QuizPage() {
   function next() {
     setErr(null);
     setTypingDone(false);
-    if (step === 1) {
-      if (a.inZone === null) { setErr('Please choose one.'); return; }
-      if (a.inZone === false) return; // handled below with out-of-zone screen
-    }
     if (step === 2) {
       if (!a.zone)     { setErr('Choose your zone.'); return; }
       if (!a.category) { setErr('Choose a category.'); return; }
     }
     if (step === 4 && a.hasWebsite === null) { setErr('Please choose one.'); return; }
     if (step === 6 && a.wantsPartner === null) { setErr('Please choose one.'); return; }
-    setStep(s => Math.min(8, (s + 1) as typeof step));
+    setStep(s => s + 1);
   }
 
   function back() {
     setErr(null);
     setTypingDone(false);
-    setStep(s => Math.max(1, (s - 1) as typeof step));
+    setStep(s => Math.max(1, s - 1));
   }
 
-  async function matchPartner() {
+  async function finish() {
+    if (a.wantsPartner === null) { setErr('Please choose one.'); return; }
     setBusy(true); setErr(null);
+
     const { data: agencies } = await supabase
       .from('partner_agencies')
       .select('id, name, whatsapp, categories, zones')
       .eq('active', true);
 
-    const matched = (agencies ?? []).find(ag => {
+    const rows = (agencies ?? []) as AgencyRow[];
+
+    const matched = rows.find(ag => {
       const cats  = ag.categories ?? [];
       const zones = ag.zones ?? [];
       const catOk  = cats.length === 0 || cats.includes(a.category);
@@ -87,7 +95,7 @@ export function QuizPage() {
     setBusy(false);
     if (error) { setErr(error.message); return; }
 
-    if (matched) {
+    if (matched && a.wantsPartner) {
       setPartner({ id: matched.id, name: matched.name, whatsapp: matched.whatsapp ?? null });
       setStep(7);
     } else {
@@ -108,8 +116,8 @@ export function QuizPage() {
   });
   const label: React.CSSProperties = { display: 'block', fontWeight: 600, marginBottom: 6 };
 
-  // ───────────── OUT-OF-ZONE ENDING ─────────────
-  if (step === 1 && a.inZone === false) {
+  // Out-of-zone ending
+  if (a.inZone === false) {
     return (
       <>
         <SEO title="Not in our zones yet" description="We're expanding soon." path="/quiz" noindex />
@@ -131,7 +139,7 @@ export function QuizPage() {
     );
   }
 
-  // ───────────── PARTNER MATCH ENDING ─────────────
+  // Partner match ending
   if (step === 7 && partner) {
     return (
       <>
@@ -172,34 +180,32 @@ export function QuizPage() {
     );
   }
 
-  // ───────────── QUESTIONS 1–6 ─────────────
   const totalSteps = 6;
   const displayStep = Math.min(step, totalSteps);
+
   return (
     <>
       <SEO title="Get your business listed — free" description={`A few quick questions to list your business on ${SITE.name}.`} path="/quiz" />
       <section className="section">
         <div className="container" style={{ maxWidth: 560 }}>
           <p style={{ fontSize: 'var(--fs-1)', color: 'var(--fg-muted)', marginBottom: 'var(--s-2)' }}>
-            {step <= totalSteps ? `Question ${displayStep} of ${totalSteps}` : 'One moment…'}
+            Question {displayStep} of {totalSteps}
           </p>
           <div style={{ height: 6, background: 'var(--bg-alt)', borderRadius: 'var(--r-full)', marginBottom: 'var(--s-5)' }}>
             <div style={{ width: `${(displayStep / totalSteps) * 100}%`, height: '100%', background: 'var(--brand)', borderRadius: 'var(--r-full)', transition: 'width .25s' }} />
           </div>
 
-          {/* Q1 */}
           {step === 1 && (
             <>
               <h1>First — do you operate in any of these zones?</h1>
               <p style={{ color: 'var(--fg-muted)' }}>{ZONES.map(z => z.label).join(' · ')}</p>
               <div style={{ display: 'grid', gap: 'var(--s-3)', marginTop: 'var(--s-5)' }}>
                 <button style={choice(a.inZone === true)}  onClick={() => { update('inZone', true);  next(); }}>✅ Yes, one of these zones</button>
-                <button style={choice(a.inZone === false)} onClick={() => { update('inZone', false); setStep(1); }}>❌ No, I'm elsewhere</button>
+                <button style={choice(a.inZone === false)} onClick={() => update('inZone', false)}>❌ No, I'm elsewhere</button>
               </div>
             </>
           )}
 
-          {/* Q2 */}
           {step === 2 && (
             <>
               <h1>Great. Tell me about your business.</h1>
@@ -226,7 +232,6 @@ export function QuizPage() {
             </>
           )}
 
-          {/* Q3 — the reveal, no buttons yet, just reading */}
           {step === 3 && (
             <>
               <h1>Before we go further — one thing you need to know.</h1>
@@ -235,20 +240,16 @@ export function QuizPage() {
                   text={`Here's the funnel you're joining.\n\nProperty Hub sends new renters to BSRC Directory every day. Those renters are actively moving in. They need a ${categoryLabel(a.category).toLowerCase()} in ${zoneLabel(a.zone)}. They find you here on BSRC.\n\nThey tap your card. What happens?`}
                   onDone={() => setTypingDone(true)}
                 />
-                {typingDone && (
-                  <ChatBubble>{a.name || 'Me'} — where do they go?</ChatBubble>
-                )}
+                {typingDone && <ChatBubble>{a.name || 'Me'} — where do they go?</ChatBubble>}
                 {typingDone && (
                   <TypingMessage
                     text={`Two places. WhatsApp — where you talk, agree, and start the job. And your website — where they see your past work, your price range, and decide you're the one to trust.\n\nWithout a website, they only see WhatsApp. Most still message. Some don't. A website is the difference between "a plumber" and "the plumber I called."`}
-                    onDone={() => setTypingDone(true)}
                   />
                 )}
               </div>
             </>
           )}
 
-          {/* Q4 */}
           {step === 4 && (
             <>
               <h1>So — do you have a website today?</h1>
@@ -259,7 +260,6 @@ export function QuizPage() {
             </>
           )}
 
-          {/* Q5 — conditional reveal, only shows when they said "no" */}
           {step === 5 && a.hasWebsite === false && (
             <>
               <h1>That's okay. That's most of us.</h1>
@@ -272,20 +272,17 @@ export function QuizPage() {
             </>
           )}
 
-          {/* Q5 alt — for those who DO have a website */}
           {step === 5 && a.hasWebsite === true && (
             <>
               <h1>Nice. That already puts you ahead.</h1>
               <div style={{ marginTop: 'var(--s-5)' }}>
                 <TypingMessage
                   text={`We'll link your site from your BSRC card so every renter sees it. If it ever needs a tune-up, we work with a partner who does that too.`}
-                  onDone={() => setTypingDone(true)}
                 />
               </div>
             </>
           )}
 
-          {/* Q6 */}
           {step === 6 && (
             <>
               <h1>{a.hasWebsite ? 'Want us to connect you with a designer?' : 'Want to get a website built?'}</h1>
@@ -298,7 +295,6 @@ export function QuizPage() {
                 <button style={choice(a.wantsPartner === true)}  onClick={() => update('wantsPartner', true)}>👍 Yes, connect me</button>
                 <button style={choice(a.wantsPartner === false)} onClick={() => update('wantsPartner', false)}>🤔 Not right now</button>
               </div>
-
               <div style={{ marginTop: 'var(--s-5)' }}>
                 <label style={label}>Your WhatsApp number</label>
                 <input style={inp} placeholder="+256 7XX XXX XXX" value={a.whatsapp} onChange={e => update('whatsapp', e.target.value)} />
@@ -310,19 +306,13 @@ export function QuizPage() {
 
           <div style={{ display: 'flex', gap: 'var(--s-2)', marginTop: 'var(--s-5)' }}>
             {step > 1 && <Button variant="secondary" onClick={back} size="lg">← Back</Button>}
-            {step < 6 && step !== 1 && (
+            {step < 6 && (
               <Button onClick={next} size="lg" full disabled={step === 3 && !typingDone}>
                 {step === 3 && !typingDone ? 'Reading…' : 'Continue →'}
               </Button>
             )}
             {step === 6 && (
-              <Button
-                onClick={async () => {
-                  if (a.wantsPartner === null) { setErr('Please choose one.'); return; }
-                  if (a.wantsPartner) { await matchPartner(); }
-                  else { await matchPartner(); }
-                }}
-                size="lg" full disabled={busy}>
+              <Button onClick={finish} size="lg" full disabled={busy}>
                 {busy ? 'Saving…' : 'Finish →'}
               </Button>
             )}
