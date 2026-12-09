@@ -3,6 +3,7 @@ import { supabase } from '../lib/supabase';
 import { CATEGORIES, ZONES, SITE } from '../lib/constants';
 import { SEO } from '../components/SEO';
 import { Button } from '../components/Button';
+import { useAuth } from '../lib/auth';
 
 function slugify(s: string) {
   return s.toLowerCase().trim().replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)/g, '');
@@ -17,6 +18,7 @@ export function ListBusinessPage() {
   const [busy, setBusy]               = useState(false);
   const [done, setDone]               = useState(false);
   const [err, setErr]                 = useState<string | null>(null);
+    const { user } = useAuth();
 
   async function submit(e: React.FormEvent) {
     e.preventDefault();
@@ -26,10 +28,11 @@ export function ListBusinessPage() {
     }
     setBusy(true);
     const slug = `${slugify(name)}-${Math.random().toString(36).slice(2, 6)}`;
-    const { error } = await supabase.from('businesses').insert({
+        const { error } = await supabase.from('businesses').insert({
       slug, name, category_slug: category, zone_slug: zone,
       whatsapp, description: description || null, approved: false, verified: false,
       source: 'self_signup',
+      owner_id: user?.id ?? null,   // <-- add this line
     });
     setBusy(false);
     if (error) setErr(error.message); else setDone(true);
