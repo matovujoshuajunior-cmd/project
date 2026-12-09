@@ -14,7 +14,7 @@ export function SearchFilterBar({ showCategory = true }: { showCategory?: boolea
     if (value) next.set(key, value); else next.delete(key);
     const base = categorySlug ? `/services/${categorySlug}` : '/services/movers';
     const qs = next.toString();
-    nav(`${base}${qs ? `?${qs}` : ''}`, { replace: false });
+    nav(`${base}${qs ? `?${qs}` : ''}`);
   }
 
   const sel: React.CSSProperties = {
