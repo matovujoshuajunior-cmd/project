@@ -31,6 +31,19 @@ export type ZoneSlug     = typeof ZONES[number]['slug'];
 export const categoryBySlug = (s: string) => CATEGORIES.find(c => c.slug === s);
 export const zoneBySlug     = (s: string) => ZONES.find(z => z.slug === s);
 
+export const isWebUrl = (s: string | null | undefined): boolean => {
+  if (!s) return false;
+  try {
+    const u = new URL(s.startsWith('http') ? s : `https://${s}`);
+    return u.protocol === 'http:' || u.protocol === 'https:';
+  } catch { return false; }
+};
+
+export const normalizeUrl = (s: string): string => {
+  const t = s.trim();
+  return t.startsWith('http://') || t.startsWith('https://') ? t : `https://${t}`;
+};
+
 export const paths = {
   home:      () => '/',
   services:  () => '/services',
